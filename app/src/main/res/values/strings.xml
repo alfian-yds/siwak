@@ -362,4 +362,24 @@
     <string name="update_install_now" translatable="false">Install Now</string>
     <string name="update_skip_version" translatable="false">Skip Version</string>
     <string name="update_later" translatable="false">Later</string>
+    <!-- SIWAK 2.2: nama & alamat masjid di kepala layar -->
+    <string name="header_title">Name &amp; address on screen</string>
+    <string name="header_desc">Mosque name size and colour, plus the address as a second line</string>
+    <string name="header_name_size">Name size</string>
+    <string name="header_name_color">Name colour</string>
+    <string name="header_address">Address (second line)</string>
+    <string name="header_address_hint">Example: 5 Kaliurang St, Sleman (leave empty if not needed)</string>
+    <string name="header_address_size">Address size</string>
+    <string name="header_address_color">Address colour</string>
+    <string name="color_theme_default">Theme</string>
+    <string name="color_white">White</string>
+    <string name="color_gold">Gold</string>
+    <string name="color_light_yellow">Light yellow</string>
+    <string name="color_light_green">Light green</string>
+    <string name="color_teal">Teal</string>
+    <string name="color_light_blue">Light blue</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_pink">Pink</string>
+    <string name="color_grey">Grey</string>
+    <string name="color_custom">Custom</string>
 </resources>

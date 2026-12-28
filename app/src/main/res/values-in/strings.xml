@@ -316,4 +316,24 @@
     <string name="update_install_now">Pasang sekarang</string>
     <string name="update_skip_version">Lewati versi ini</string>
     <string name="update_later">Nanti</string>
+    <!-- SIWAK 2.2: nama & alamat masjid di kepala layar -->
+    <string name="header_title">Nama &amp; alamat di layar</string>
+    <string name="header_desc">Ukuran dan warna nama masjid, serta alamat sebagai baris kedua</string>
+    <string name="header_name_size">Ukuran nama</string>
+    <string name="header_name_color">Warna nama</string>
+    <string name="header_address">Alamat (baris kedua)</string>
+    <string name="header_address_hint">Contoh: Jl. Kaliurang Km 5, Sleman (kosongkan bila tidak perlu)</string>
+    <string name="header_address_size">Ukuran alamat</string>
+    <string name="header_address_color">Warna alamat</string>
+    <string name="color_theme_default">Ikut tema</string>
+    <string name="color_white">Putih</string>
+    <string name="color_gold">Emas</string>
+    <string name="color_light_yellow">Kuning muda</string>
+    <string name="color_light_green">Hijau muda</string>
+    <string name="color_teal">Toska</string>
+    <string name="color_light_blue">Biru muda</string>
+    <string name="color_orange">Jingga</string>
+    <string name="color_pink">Merah muda</string>
+    <string name="color_grey">Abu-abu</string>
+    <string name="color_custom">Kustom</string>
 </resources>

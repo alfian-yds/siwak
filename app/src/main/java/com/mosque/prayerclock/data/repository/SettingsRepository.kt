@@ -101,6 +101,11 @@ class SettingsRepository
             val DIM_EXTRA_DATES = stringPreferencesKey("dim_extra_dates")
             val DIM_BRIGHTEN_FOR_PRAYER = booleanPreferencesKey("dim_brighten_for_prayer")
             val DIM_SERVER_HOLIDAYS = stringPreferencesKey("dim_server_holidays")
+            val MOSQUE_NAME_SIZE = intPreferencesKey("mosque_name_size_percent")
+            val MOSQUE_NAME_COLOR = stringPreferencesKey("mosque_name_color")
+            val MOSQUE_ADDRESS = stringPreferencesKey("mosque_address")
+            val MOSQUE_ADDRESS_SIZE = intPreferencesKey("mosque_address_size_percent")
+            val MOSQUE_ADDRESS_COLOR = stringPreferencesKey("mosque_address_color")
             val MOSQUE_LOGO_URI = stringPreferencesKey("mosque_logo_uri")
             val BACKGROUND_MAIN_URI = stringPreferencesKey("background_main_uri")
             val BACKGROUND_PRAYER_URI = stringPreferencesKey("background_prayer_uri")
@@ -248,6 +253,11 @@ class SettingsRepository
                     dimExtraDates = preferences[PreferencesKeys.DIM_EXTRA_DATES] ?: "",
                     dimBrightenForPrayer = preferences[PreferencesKeys.DIM_BRIGHTEN_FOR_PRAYER] ?: true,
                     dimServerHolidays = preferences[PreferencesKeys.DIM_SERVER_HOLIDAYS] ?: "",
+                    mosqueNameSizePercent = preferences[PreferencesKeys.MOSQUE_NAME_SIZE] ?: 100,
+                    mosqueNameColor = preferences[PreferencesKeys.MOSQUE_NAME_COLOR] ?: "",
+                    mosqueAddress = preferences[PreferencesKeys.MOSQUE_ADDRESS] ?: "",
+                    mosqueAddressSizePercent = preferences[PreferencesKeys.MOSQUE_ADDRESS_SIZE] ?: 100,
+                    mosqueAddressColor = preferences[PreferencesKeys.MOSQUE_ADDRESS_COLOR] ?: "",
                     mosqueLogoUri = preferences[PreferencesKeys.MOSQUE_LOGO_URI] ?: "",
                     backgroundMainUri = preferences[PreferencesKeys.BACKGROUND_MAIN_URI] ?: "",
                     backgroundPrayerUri = preferences[PreferencesKeys.BACKGROUND_PRAYER_URI] ?: "",
@@ -553,6 +563,26 @@ class SettingsRepository
             dataStore.edit { preferences -> preferences[PreferencesKeys.NIGHT_DIM_LEVEL] = level }
         }
 
+        suspend fun updateMosqueNameSizePercent(percent: Int) {
+            dataStore.edit { it[PreferencesKeys.MOSQUE_NAME_SIZE] = percent }
+        }
+
+        suspend fun updateMosqueNameColor(color: String) {
+            dataStore.edit { it[PreferencesKeys.MOSQUE_NAME_COLOR] = color }
+        }
+
+        suspend fun updateMosqueAddress(address: String) {
+            dataStore.edit { it[PreferencesKeys.MOSQUE_ADDRESS] = address }
+        }
+
+        suspend fun updateMosqueAddressSizePercent(percent: Int) {
+            dataStore.edit { it[PreferencesKeys.MOSQUE_ADDRESS_SIZE] = percent }
+        }
+
+        suspend fun updateMosqueAddressColor(color: String) {
+            dataStore.edit { it[PreferencesKeys.MOSQUE_ADDRESS_COLOR] = color }
+        }
+
         suspend fun updateMosqueLogoUri(uri: String) {
             dataStore.edit { preferences -> preferences[PreferencesKeys.MOSQUE_LOGO_URI] = uri }
         }
@@ -726,6 +756,11 @@ class SettingsRepository
                 p[PreferencesKeys.DIM_EXTRA_DATES] = s.dimExtraDates
                 p[PreferencesKeys.DIM_BRIGHTEN_FOR_PRAYER] = s.dimBrightenForPrayer
                 p[PreferencesKeys.DIM_SERVER_HOLIDAYS] = s.dimServerHolidays
+                p[PreferencesKeys.MOSQUE_NAME_SIZE] = s.mosqueNameSizePercent
+                p[PreferencesKeys.MOSQUE_NAME_COLOR] = s.mosqueNameColor
+                p[PreferencesKeys.MOSQUE_ADDRESS] = s.mosqueAddress
+                p[PreferencesKeys.MOSQUE_ADDRESS_SIZE] = s.mosqueAddressSizePercent
+                p[PreferencesKeys.MOSQUE_ADDRESS_COLOR] = s.mosqueAddressColor
                 p[PreferencesKeys.SHOW_WEATHER] = s.showWeather
                 p[PreferencesKeys.RUNNING_TEXT_MESSAGES] = s.runningTextMessages
                 p[PreferencesKeys.MOSQUE_LOGO_URI] = s.mosqueLogoUri

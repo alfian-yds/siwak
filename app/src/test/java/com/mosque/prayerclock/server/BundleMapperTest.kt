@@ -46,6 +46,7 @@ class BundleMapperTest {
               "clock": { "type": "ANALOG", "showSeconds": false, "use24h": false, "sizePercent": 130 },
               "nightMode": { "enabled": true, "startHour": 21, "endHour": 3, "dimPercent": 70 },
               "dimDays": { "enabled": true, "weekdays": [7, 6, 9], "nationalHolidays": true, "cutiBersama": true, "extraDates": ["2027-07-01", "salah"], "brightenForPrayer": false },
+              "header": { "nameSizePercent": 250, "nameColor": "#ffd54f", "address": "  Jl. Asia Afrika No. 1, Bandung  ", "addressSizePercent": 90, "addressColor": "biru" },
               "media": { "logoId": null, "backgroundMainId": null, "backgroundPrayerId": null, "backgroundIqamahId": null },
               "showWeather": false,
               "illustration": { "silhouette": "KUBAH", "useMosquePhoto": false },
@@ -79,6 +80,22 @@ class BundleMapperTest {
         assertEquals("2027-07-01", result.dimExtraDates)
         assertFalse(result.dimBrightenForPrayer)
         assertEquals("2028-01-01:L,2028-02-25:C", result.dimServerHolidays)
+    }
+
+    @Test
+    fun namaDanAlamatDiKepalaLayar() {
+        // Ukuran dibatasi 60..200 %, warna sah dijadikan huruf besar, warna tidak sah = ikut tema, alamat dirapikan.
+        assertEquals(200, result.mosqueNameSizePercent)
+        assertEquals("#FFD54F", result.mosqueNameColor)
+        assertEquals("Jl. Asia Afrika No. 1, Bandung", result.mosqueAddress)
+        assertEquals(90, result.mosqueAddressSizePercent)
+        assertEquals("", result.mosqueAddressColor)
+        // Server lama tanpa `header`: pengaturan TV tidak berubah.
+        val lama = gson.fromJson(bundleJson.replace(Regex("\"header\": \\{[^}]*\\},"), ""), BundleDto::class.java)
+        val awal = AppSettings(mosqueNameSizePercent = 130, mosqueAddress = "Alamat lama")
+        val r = BundleMapper.toAppSettings(awal, lama, today = "2026-11-16")
+        assertEquals(130, r.mosqueNameSizePercent)
+        assertEquals("Alamat lama", r.mosqueAddress)
     }
 
     @Test

@@ -442,6 +442,7 @@ fun MainLayout(
                             // (sebelumnya totalMinutes dibulatkan ke bawah → muncul ~1 menit lebih awal)
                             val shouldShowFullScreenCountdown =
                                 settings.fullScreenCountdownEnabled &&
+                                    com.mosque.prayerclock.domain.NextPrayerRule.isPrayer(prayer.type) &&
                                     countdownData.totalSeconds in 0..(maxCountdownMinutes * 60) &&
                                     !isPastFinalTime
 
@@ -589,7 +590,7 @@ fun MainLayout(
         dimDay || (settings.nightModeEnabled && isWithinNightHours(localNow.hour, settings.nightStartHour, settings.nightEndHour))
     val secondsUntilPriority =
         successState?.let { s ->
-            val next = nextPrayerInfoOf(s, globalCurrentTime)
+            val next = nextPrayerInfoOf(s, globalCurrentTime)?.takeIf { com.mosque.prayerclock.domain.NextPrayerRule.isPrayer(it.type) }
             com.mosque.prayerclock.domain.Periods.minutes(next?.azanTime)?.let { azan ->
                 val lead = if (settings.fullScreenCountdownEnabled) settings.fullScreenCountdownMinutes else 0
                 var diff = (azan - lead) * 60L - (nowMinutes * 60L + localNow.second)
@@ -666,7 +667,7 @@ fun MainLayout(
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         if (settings.mosqueName.isNotEmpty()) {
-                            MosqueHeader(mosqueName = settings.mosqueName, modifier = Modifier.fillMaxWidth(), logoUri = settings.mosqueLogoUri)
+                            MosqueHeader(settings = settings, modifier = Modifier.fillMaxWidth())
                         }
                         // Jam dalam kotak yang sama dengan tata letak Bar bawah (rc.3), dibuat tinggi agar angka besar.
                         ClockSection(
@@ -701,10 +702,11 @@ fun MainLayout(
                         com.mosque.prayerclock.ui.components.GalleryNextPrayerCard(
                             title =
                                 nextInfo?.let {
-                                    when (phase) {
-                                        com.mosque.prayerclock.domain.NextPrayerRule.Phase.ADZAN -> "Adzan ${it.name}"
-                                        com.mosque.prayerclock.domain.NextPrayerRule.Phase.IQAMAH -> "Iqamah ${it.name}"
-                                        com.mosque.prayerclock.domain.NextPrayerRule.Phase.BERLANGSUNG -> it.name
+                                    when {
+                                        !com.mosque.prayerclock.domain.NextPrayerRule.isPrayer(it.type) -> it.name
+                                        phase == com.mosque.prayerclock.domain.NextPrayerRule.Phase.ADZAN -> "Adzan ${it.name}"
+                                        phase == com.mosque.prayerclock.domain.NextPrayerRule.Phase.IQAMAH -> "Iqamah ${it.name}"
+                                        else -> it.name
                                     }
                                 } ?: "Waktu shalat",
                             time =
@@ -736,11 +738,7 @@ fun MainLayout(
                 ) {
                     // Mosque header at top of left column
                     if (settings.mosqueName.isNotEmpty()) {
-                        MosqueHeader(
-                            mosqueName = settings.mosqueName,
-                            modifier = Modifier.fillMaxWidth(),
-                            logoUri = settings.mosqueLogoUri,
-                        )
+                        MosqueHeader(settings = settings, modifier = Modifier.fillMaxWidth())
                     }
 
                     // Clock section below header
@@ -1053,51 +1051,84 @@ private fun RunningTextBar(messages: List<String>) {
     }
 }
 
+/**
+ * Logo, nama masjid, dan alamat (2.2). Ukuran dan warna mengikuti pengaturan; nama yang terlalu panjang
+ * dikecilkan otomatis agar muat dalam dua baris, dengan jarak antarbaris rapat.
+ */
 @Composable
 private fun MosqueHeader(
-    mosqueName: String,
+    settings: AppSettings,
     modifier: Modifier = Modifier,
-    logoUri: String = "",
 ) {
-    if (mosqueName.isNotEmpty()) {
-        val fontSize = 22.sp // Compact size for same-line layout
+    val name = settings.mosqueName
+    if (name.isEmpty()) return
+    val style = com.mosque.prayerclock.domain.HeaderStyle
+    val scale = style.percent(settings.mosqueNameSizePercent) / 100f
+    val target = style.NAME_BASE_SP * scale
+    var fitted by remember(name, target) { mutableStateOf(target) }
+    val logoSize = (48f * scale.coerceIn(0.8f, 1.5f)).dp
+    val address = settings.mosqueAddress.trim()
 
-        Row(
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = modifier,
-        ) {
-            // Logo on the left — SIWAK: pakai logo unggahan bila ada, jika tidak logo bawaan
-            if (logoUri.isNotEmpty()) {
-                coil.compose.AsyncImage(
-                    model = logoUri,
-                    contentDescription = "Logo Masjid",
-                    modifier = Modifier.size(48.dp),
-                    contentScale = ContentScale.Fit,
-                )
-            } else {
-                Image(
-                    painter = painterResource(id = R.drawable.mosque_logo),
-                    contentDescription = "Mosque Logo",
-                    modifier = Modifier.size(48.dp), // Compact size
-                    contentScale = ContentScale.Fit,
-                )
-            }
+    Row(
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier,
+    ) {
+        // Logo on the left — SIWAK: pakai logo unggahan bila ada, jika tidak logo bawaan
+        if (settings.mosqueLogoUri.isNotEmpty()) {
+            coil.compose.AsyncImage(
+                model = settings.mosqueLogoUri,
+                contentDescription = "Logo Masjid",
+                modifier = Modifier.size(logoSize),
+                contentScale = ContentScale.Fit,
+            )
+        } else {
+            Image(
+                painter = painterResource(id = R.drawable.mosque_logo),
+                contentDescription = "Mosque Logo",
+                modifier = Modifier.size(logoSize),
+                contentScale = ContentScale.Fit,
+            )
+        }
 
-            Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(12.dp))
 
-            // Mosque name on the right
+        Column(modifier = Modifier.weight(1f, fill = false)) {
             Text(
-                text = mosqueName,
+                text = name,
                 style =
                     MaterialTheme.typography.headlineLarge.copy(
-                        fontSize = fontSize,
+                        fontSize = fitted.sp,
+                        lineHeight = (fitted * 1.12f).sp,
                         fontWeight = FontWeight.Bold,
                     ),
-                color = MaterialTheme.colorScheme.primary,
+                color = style.argb(settings.mosqueNameColor)?.let { Color(it) } ?: MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Start,
                 maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                onTextLayout = { r ->
+                    if (r.hasVisualOverflow && fitted > target * style.MIN_FIT) fitted = maxOf(target * style.MIN_FIT, fitted * 0.92f)
+                },
             )
+            if (address.isNotEmpty()) {
+                val size = style.ADDRESS_BASE_SP * style.percent(settings.mosqueAddressSizePercent) / 100f
+                Text(
+                    text = address,
+                    style =
+                        MaterialTheme.typography.bodyMedium.copy(
+                            fontSize = size.sp,
+                            lineHeight = (size * 1.2f).sp,
+                            fontWeight = FontWeight.Medium,
+                        ),
+                    color =
+                        style.argb(settings.mosqueAddressColor)?.let { Color(it) }
+                            ?: MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
+                    textAlign = TextAlign.Start,
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
         }
     }
 }

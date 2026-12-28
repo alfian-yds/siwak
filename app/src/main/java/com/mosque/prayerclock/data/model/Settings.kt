@@ -80,6 +80,12 @@ data class AppSettings(
     val dimExtraDates: String = "", // "2026-12-31,2027-01-02" (dari server)
     val dimBrightenForPrayer: Boolean = true,
     val dimServerHolidays: String = "", // tanggal merah terbaru dari bundle: "2027-01-01:L,2027-02-05:C"
+    // SIWAK 2.2: nama & alamat masjid di kepala layar (ukuran %, warna "#RRGGBB" atau "" = ikut tema)
+    val mosqueNameSizePercent: Int = 100,
+    val mosqueNameColor: String = "",
+    val mosqueAddress: String = "",
+    val mosqueAddressSizePercent: Int = 100,
+    val mosqueAddressColor: String = "",
     // SIWAK: logo & background kustom (URI; kosong = default)
     val mosqueLogoUri: String = "",
     val backgroundMainUri: String = "",

@@ -60,6 +60,7 @@ object BundleMapper {
         val clock = disp?.clock
         val night = disp?.nightMode
         val dim = disp?.dimDays
+        val hdr = disp?.header
         val media = disp?.media
         val adzanUri = snd?.adzan?.takeIf { it.type == "CUSTOM" }?.mediaId.let(mediaUri)
         val iqamahUri = snd?.iqamah?.takeIf { it.type == "CUSTOM" }?.mediaId.let(mediaUri)
@@ -172,6 +173,12 @@ object BundleMapper {
                         },
                     )
                 } ?: current.dimServerHolidays,
+            mosqueNameSizePercent = hdr?.nameSizePercent?.let { com.mosque.prayerclock.domain.HeaderStyle.percent(it) } ?: current.mosqueNameSizePercent,
+            mosqueNameColor = hdr?.let { com.mosque.prayerclock.domain.HeaderStyle.normalizeColor(it.nameColor) } ?: current.mosqueNameColor,
+            mosqueAddress = hdr?.let { (it.address ?: "").trim().take(com.mosque.prayerclock.domain.HeaderStyle.MAX_ADDRESS) } ?: current.mosqueAddress,
+            mosqueAddressSizePercent =
+                hdr?.addressSizePercent?.let { com.mosque.prayerclock.domain.HeaderStyle.percent(it) } ?: current.mosqueAddressSizePercent,
+            mosqueAddressColor = hdr?.let { com.mosque.prayerclock.domain.HeaderStyle.normalizeColor(it.addressColor) } ?: current.mosqueAddressColor,
             showWeather = disp?.showWeather ?: current.showWeather,
             // Media dari server menggantikan pilihan lokal; kosong = memakai bawaan.
             mosqueLogoUri = if (disp != null) mediaUri(media?.logoId) ?: "" else current.mosqueLogoUri,

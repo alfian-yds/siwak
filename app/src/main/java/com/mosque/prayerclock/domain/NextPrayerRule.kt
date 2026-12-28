@@ -39,6 +39,12 @@ object NextPrayerRule {
         return slots.firstOrNull { TimeUtils.compareTimeStrings(now, it.azan) < 0 }?.type ?: PrayerType.FAJR
     }
 
+    /**
+     * Terbit dan Imsak hanya penanda jam, bukan waktu shalat: tanpa kata "Adzan", tanpa hitung mundur layar
+     * penuh, tanpa iqamah, layar shalat, atau bunyi.
+     */
+    fun isPrayer(type: PrayerType?): Boolean = type != null && type != PrayerType.SUNRISE && type != PrayerType.IMSAK
+
     /** Isi kartu "Berikutnya" di Galeri. */
     enum class Phase { ADZAN, IQAMAH, BERLANGSUNG }
 

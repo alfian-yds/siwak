@@ -20,6 +20,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -295,6 +297,20 @@ fun SettingsScreen(
                         onBackgroundChange = viewModel::updateBackgroundMainUri,
                         onBackgroundPrayerChange = viewModel::updateBackgroundPrayerUri,
                         onBackgroundIqamahChange = viewModel::updateBackgroundIqamahUri,
+                    )
+                }
+                item {
+                    HeaderSettings(
+                        nameSizePercent = settings.mosqueNameSizePercent,
+                        nameColor = settings.mosqueNameColor,
+                        address = settings.mosqueAddress,
+                        addressSizePercent = settings.mosqueAddressSizePercent,
+                        addressColor = settings.mosqueAddressColor,
+                        onNameSizeChange = viewModel::updateMosqueNameSizePercent,
+                        onNameColorChange = viewModel::updateMosqueNameColor,
+                        onAddressChange = viewModel::updateMosqueAddress,
+                        onAddressSizeChange = viewModel::updateMosqueAddressSizePercent,
+                        onAddressColorChange = viewModel::updateMosqueAddressColor,
                     )
                 }
                 item {
@@ -2856,6 +2872,160 @@ private fun NightModeSettings(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(text = "%", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
                 }
+            }
+        }
+    }
+}
+
+// SIWAK 2.2: ukuran & warna nama masjid, alamat sebagai baris kedua (TV mandiri; bila tersambung, diatur dari web).
+@Composable
+private fun HeaderSettings(
+    nameSizePercent: Int,
+    nameColor: String,
+    address: String,
+    addressSizePercent: Int,
+    addressColor: String,
+    onNameSizeChange: (Int) -> Unit,
+    onNameColorChange: (String) -> Unit,
+    onAddressChange: (String) -> Unit,
+    onAddressSizeChange: (Int) -> Unit,
+    onAddressColorChange: (String) -> Unit,
+) {
+    SettingsCard {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 4.dp)) {
+                SettingsIcon(Icons.Rounded.Mosque)
+                Column {
+                    Text(
+                        text = stringResource(R.string.header_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = stringResource(R.string.header_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                    )
+                }
+            }
+            PercentStepperRow(stringResource(R.string.header_name_size), nameSizePercent, onNameSizeChange)
+            ColorChoiceRow(stringResource(R.string.header_name_color), nameColor, onNameColorChange)
+            Text(
+                text = stringResource(R.string.header_address),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+            ImprovedTextField(
+                value = address,
+                onValueChange = onAddressChange,
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = stringResource(R.string.header_address_hint),
+                keyboardType = KeyboardType.Text,
+            )
+            if (address.isNotBlank()) {
+                PercentStepperRow(stringResource(R.string.header_address_size), addressSizePercent, onAddressSizeChange)
+                ColorChoiceRow(stringResource(R.string.header_address_color), addressColor, onAddressColorChange)
+            }
+        }
+    }
+}
+
+/** Ukuran dalam persen, naik/turun 10 (60 … 200 %). */
+@Composable
+private fun PercentStepperRow(
+    label: String,
+    value: Int,
+    onChange: (Int) -> Unit,
+) {
+    val style = com.mosque.prayerclock.domain.HeaderStyle
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text = label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+        OutlinedButton(onClick = { onChange(style.percent(value - 10)) }, enabled = value > style.MIN_PERCENT) { Text("−") }
+        Text(
+            text = "$value%",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.width(72.dp),
+        )
+        OutlinedButton(onClick = { onChange(style.percent(value + 10)) }, enabled = value < style.MAX_PERCENT) { Text("+") }
+    }
+}
+
+/** Pilihan warna siap pakai; warna lain yang diatur dari web tampil sebagai "Kustom". */
+@Composable
+private fun ColorChoiceRow(
+    label: String,
+    value: String,
+    onChange: (String) -> Unit,
+) {
+    val names =
+        listOf(
+            R.string.color_theme_default,
+            R.string.color_white,
+            R.string.color_gold,
+            R.string.color_light_yellow,
+            R.string.color_light_green,
+            R.string.color_teal,
+            R.string.color_light_blue,
+            R.string.color_orange,
+            R.string.color_pink,
+            R.string.color_grey,
+        )
+    val presets = com.mosque.prayerclock.domain.HeaderStyle.PRESETS
+    val current = com.mosque.prayerclock.domain.HeaderStyle.normalizeColor(value)
+    Text(text = label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        presets.forEachIndexed { i, hex ->
+            val selected = hex == current
+            OutlinedButton(
+                onClick = { onChange(hex) },
+                colors =
+                    androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
+                        containerColor = if (selected) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent,
+                        contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                    ),
+            ) {
+                Box(
+                    modifier =
+                        Modifier
+                            .size(16.dp)
+                            .background(
+                                com.mosque.prayerclock.domain.HeaderStyle.argb(hex)?.let { androidx.compose.ui.graphics.Color(it) }
+                                    ?: MaterialTheme.colorScheme.primary,
+                                androidx.compose.foundation.shape.CircleShape,
+                            ).border(1.5.dp, androidx.compose.material3.LocalContentColor.current.copy(alpha = 0.6f), androidx.compose.foundation.shape.CircleShape),
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(stringResource(names[i]))
+            }
+        }
+        if (current.isNotEmpty() && current !in presets) {
+            OutlinedButton(
+                onClick = {},
+                colors =
+                    androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
+            ) {
+                Box(
+                    modifier =
+                        Modifier
+                            .size(16.dp)
+                            .background(androidx.compose.ui.graphics.Color(com.mosque.prayerclock.domain.HeaderStyle.argb(current)!!), androidx.compose.foundation.shape.CircleShape)
+                            .border(1.5.dp, androidx.compose.material3.LocalContentColor.current.copy(alpha = 0.6f), androidx.compose.foundation.shape.CircleShape),
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(stringResource(R.string.color_custom))
             }
         }
     }

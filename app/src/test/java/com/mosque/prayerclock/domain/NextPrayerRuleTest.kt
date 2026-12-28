@@ -34,6 +34,16 @@ class NextPrayerRuleTest {
 
     @Test fun lewatTengahMalamSubuh() = assertEquals(PrayerType.FAJR, at("01:00"))
 
+    @Test fun terbitDanImsakBukanWaktuShalat() {
+        // Laporan 28 Des 2026: kartu menulis "Adzan Terbit". Terbit/Imsak hanya penanda jam.
+        assertEquals(false, NextPrayerRule.isPrayer(PrayerType.SUNRISE))
+        assertEquals(false, NextPrayerRule.isPrayer(PrayerType.IMSAK))
+        assertEquals(false, NextPrayerRule.isPrayer(null))
+        listOf(PrayerType.FAJR, PrayerType.DHUHR, PrayerType.ASR, PrayerType.MAGHRIB, PrayerType.ISHA).forEach {
+            assertEquals(true, NextPrayerRule.isPrayer(it))
+        }
+    }
+
     @Test fun setelahSubuhKeTerbitLaluDzuhur() {
         assertEquals(PrayerType.SUNRISE, at("04:30"))
         assertEquals(PrayerType.DHUHR, at("05:09"))

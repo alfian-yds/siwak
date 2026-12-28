@@ -413,14 +413,7 @@ class PrayerNotificationService : Service() {
                 "Azan",
             )
 
-            // Check sunrise time for 5-second countdown ticking
-            checkAndPlayCountdownTicking(
-                PrayerType.SUNRISE,
-                pt.sunrise,
-                currentDateTime,
-                settings,
-                "Sunrise",
-            )
+            // SIWAK 2.2: Terbit bukan waktu shalat, jadi tidak ada bunyi tik/bip menjelang Terbit.
 
             // Check all iqamah times for 5-second countdown ticking
             // Iqamah times are calculated dynamically from settings
@@ -477,7 +470,7 @@ class PrayerNotificationService : Service() {
         if (!settings.soundEnabled || prayerTime.isBlank()) return
 
         // Check if sound is enabled for this event type
-        val isAzan = eventType == "Azan" || eventType == "Sunrise"
+        val isAzan = eventType == "Azan"
         val isIqamah = eventType == "Iqamah"
 
         if (isAzan && !settings.azanSoundEnabled) return

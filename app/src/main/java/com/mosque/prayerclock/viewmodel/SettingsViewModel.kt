@@ -349,6 +349,28 @@ class SettingsViewModel
             viewModelScope.launch { settingsRepository.updateNightDimLevel(level) }
         }
 
+        fun updateMosqueNameSizePercent(percent: Int) {
+            viewModelScope.launch { settingsRepository.updateMosqueNameSizePercent(com.mosque.prayerclock.domain.HeaderStyle.percent(percent)) }
+        }
+
+        fun updateMosqueNameColor(color: String) {
+            viewModelScope.launch { settingsRepository.updateMosqueNameColor(com.mosque.prayerclock.domain.HeaderStyle.normalizeColor(color)) }
+        }
+
+        fun updateMosqueAddress(address: String) {
+            viewModelScope.launch {
+                settingsRepository.updateMosqueAddress(address.trim().take(com.mosque.prayerclock.domain.HeaderStyle.MAX_ADDRESS))
+            }
+        }
+
+        fun updateMosqueAddressSizePercent(percent: Int) {
+            viewModelScope.launch { settingsRepository.updateMosqueAddressSizePercent(com.mosque.prayerclock.domain.HeaderStyle.percent(percent)) }
+        }
+
+        fun updateMosqueAddressColor(color: String) {
+            viewModelScope.launch { settingsRepository.updateMosqueAddressColor(com.mosque.prayerclock.domain.HeaderStyle.normalizeColor(color)) }
+        }
+
         fun updateMosqueLogoUri(uri: String) {
             viewModelScope.launch { settingsRepository.updateMosqueLogoUri(uri) }
         }

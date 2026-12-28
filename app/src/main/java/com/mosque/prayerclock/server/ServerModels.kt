@@ -152,11 +152,21 @@ data class DisplayDto(
     val clock: ClockDto?,
     val nightMode: NightModeDto?,
     val dimDays: DimDaysDto? = null,
+    val header: HeaderDto? = null,
     val media: DisplayMediaDto?,
     val showWeather: Boolean?,
     val illustration: IllustrationDto?,
     val mutiaraHadits: MutiaraDto?,
     val content: ContentSettingsDto? = null,
+)
+
+/** Nama & alamat masjid di kepala layar (2.2). */
+data class HeaderDto(
+    val nameSizePercent: Int?,
+    val nameColor: String?,
+    val address: String?,
+    val addressSizePercent: Int?,
+    val addressColor: String?,
 )
 
 data class KioskDto(val autoReturn: EnabledMinutesDto?)
